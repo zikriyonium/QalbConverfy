@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod auth;
+mod social;
 
 use axum::{routing::{get, post}, Router};
 use sqlx::postgres::PgPoolOptions;
@@ -25,8 +26,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/auth/register", post(auth::register))
         .route("/api/auth/login", post(auth::login))
         .route("/api/auth/logout", post(auth::logout))
-        .route("/api/me", get(auth::me))
-        .route("/api/users/:name", get(auth::profile))
+        .route("/api/me", get(auth::me).delete(social::delete_account))
+        .route("/api/posts", post(social::create))
+        .route("/api/posts/:id", axum::routing::delete(social::remove))
+        .route("/api/posts/:id/like", post(social::like).delete(social::unlike))
+        .route("/api/media/:id", get(social::media))
+        .route("/api/feed", get(social::feed))
+        .route("/api/users/:name/posts", get(social::user_posts))
+        .route("/api/users/:name/follow", post(social::follow).delete(social::unfollow))
         .with_state(App { db, secure });
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
