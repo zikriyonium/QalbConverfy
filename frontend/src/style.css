@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; --bg: #f7f6ff; --ink: #1b1440; }
+@media (prefers-color-scheme: dark) { :root { --bg: #120d2b; --ink: #efeaff; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px "Baloo 2", system-ui, sans-serif; }
+main { max-width: 360px; margin: 0 auto; padding: 48px 20px; text-align: center; }
+a { text-decoration: none; }
+h1 { background: linear-gradient(90deg, #2563eb, #7c3aed, #d6249f); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 2.3rem; }
+form { display: grid; gap: 12px; }
+input, button { font: inherit; padding: 12px; border-radius: 12px; border: 1px solid #7c3aed66; }
+button { border: 0; color: #fff; background: #7c3aed; cursor: pointer; }
+button.link { background: none; color: inherit; text-decoration: underline; }
+footer { margin-top: 48px; font-size: .85rem; opacity: .7; }
