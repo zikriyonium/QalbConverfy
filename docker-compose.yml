@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qalb
+      POSTGRES_DB: qalb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qalb"]
+      interval: 5s
+      retries: 20
+  identity:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://qalb:${POSTGRES_PASSWORD}@db:5432/qalb
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports: ["8080:80"]
+    depends_on: [identity]
+volumes:
+  pgdata:
