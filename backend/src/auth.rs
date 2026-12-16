@@ -129,3 +129,10 @@ mod tests {
         assert!(super::username("a b").is_none());
     }
 }
+
+pub async fn current(app: &App, headers: &HeaderMap) -> Result<i64, (StatusCode, &'static str)> {
+    const NO: (StatusCode, &str) = (StatusCode::UNAUTHORIZED, "Please log in.");
+    let t = token(headers).ok_or(NO)?;
+    sqlx::query_scalar("SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > now()")
+        .bind(digest(t)).fetch_optional(&app.db).await.map_err(oops)?.ok_or(NO)
+}
