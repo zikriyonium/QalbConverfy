@@ -1,17 +1,20 @@
 name: CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
-  backend:
+  test:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
-      - run: cargo test
-  frontend:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: frontend } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install && npm run build
+      - run: printf 'POSTGRES_PASSWORD=ciOnlyPassword123\nCOOKIE_SECURE=false\n' > .env
+      - run: docker run --rm -v "$PWD/backend:/a" -w /a rust:1-slim-bookworm cargo test
+      - run: docker compose up -d --build
+      - name: Smoke test
+        run: |
+          U=http://localhost:8080/api
+          for i in $(seq 30); do curl -fs $U/health && break; sleep 2; done
+          curl -fsS -c jar -H 'Content-Type: application/json' -d '{"email":"a@b.co","username":"tester","password":"longpassword1"}' $U/auth/register
+          printf '\x89PNG\r\n\x1a\n' > p.png
+          curl -fsS -b jar -F caption=salaam -F photo=@p.png $U/posts
+          curl -fsS -b jar $U/feed | grep salaam
+      - if: failure()
+        run: docker compose logs
