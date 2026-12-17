@@ -112,12 +112,15 @@ pub async fn me(State(app): State<App>, headers: HeaderMap) -> Res {
     Ok(Json(json!({"username": name})).into_response())
 }
 
-pub async fn profile(State(app): State<App>, Path(raw): Path<String>) -> Res {
-    let found: Option<String> = sqlx::query_scalar("SELECT username FROM users WHERE username = $1")
-        .bind(raw.to_ascii_uppercase())
+pub async fn profile(State(app): State<App>, headers: HeaderMap, Path(raw): Path<String>) -> Res {
+    let viewer = current(&app, &headers).await.unwrap_or(0);
+    let found: Option<(String, bool)> = sqlx::query_as(
+        "SELECT username, EXISTS(SELECT 1 FROM follows WHERE follower = $2 AND followee = users.id)
+         FROM users WHERE username = $1")
+        .bind(raw.to_ascii_uppercase()).bind(viewer)
         .fetch_optional(&app.db).await.map_err(oops)?;
-    let name = found.ok_or((StatusCode::NOT_FOUND, "No profile with this username."))?;
-    Ok(Json(json!({"username": name})).into_response())
+    let (name, following) = found.ok_or((StatusCode::NOT_FOUND, "No profile with this username."))?;
+    Ok(Json(json!({"username": name, "following": following})).into_response())
 }
 
 #[cfg(test)]
