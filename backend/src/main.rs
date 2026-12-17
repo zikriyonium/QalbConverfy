@@ -26,6 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/auth/register", post(auth::register))
         .route("/api/auth/login", post(auth::login))
         .route("/api/auth/logout", post(auth::logout))
+        .route("/api/users/:name", get(auth::profile))
         .route("/api/me", get(auth::me).delete(social::delete_account))
         .route("/api/posts", post(social::create))
         .route("/api/posts/:id", axum::routing::delete(social::remove))
