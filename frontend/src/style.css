@@ -9,3 +9,6 @@ input, button { font: inherit; padding: 12px; border-radius: 12px; border: 1px s
 button { border: 0; color: #fff; background: #7c3aed; cursor: pointer; }
 button.link { background: none; color: inherit; text-decoration: underline; }
 footer { margin-top: 48px; font-size: .85rem; opacity: .7; }
+article { margin: 24px 0; }
+article img { width: 100%; border-radius: 12px; display: block; margin-top: 8px; }
+section button, nav { margin: 4px; }
